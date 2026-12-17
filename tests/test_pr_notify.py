@@ -272,6 +272,18 @@ def test_each_recipient_keeps_their_own_state(tmp_path: Any) -> None:
     )
 
 
+def test_missing_token_explains_how_to_fix_it(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Any,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("GH_TOKEN", "")
+    monkeypatch.setattr(sys, "argv", ["pr-notify", str(tmp_path / "recipients.toml")])
+
+    assert pr_notify.main() == 1
+    assert "gh auth refresh" in capsys.readouterr().err
+
+
 def test_one_failing_recipient_does_not_block_the_others(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Any
 ) -> None:
