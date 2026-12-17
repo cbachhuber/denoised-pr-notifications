@@ -258,7 +258,14 @@ def main() -> int:
         help="TOML file mapping each GitHub login to its webhook URL",
     )
     args = parser.parse_args()
-    token = os.environ["GH_TOKEN"]
+    token = os.environ.get("GH_TOKEN")
+    if not token:
+        print(
+            "No GitHub token: GH_TOKEN is unset or empty and `gh auth token` returned nothing. "
+            "Set GH_TOKEN in the env file or run `gh auth refresh`.",
+            file=sys.stderr,
+        )
+        return 1
     failed: list[str] = []
     for login, webhook_url in load_recipients(args.recipients_file).items():
         try:

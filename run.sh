@@ -28,9 +28,9 @@ TIME_OF_LAST_RUN_FILE="${TIME_OF_LAST_RUN_FILE:-$STATE_DIR/time_of_last_run}"
 export TIME_OF_LAST_RUN_FILE
 if [ -z "${GH_TOKEN:-}" ]; then
     if [ -n "${GH_HOST:-}" ]; then
-        GH_TOKEN=$(gh auth token --hostname "$GH_HOST" 2>/dev/null)
+        GH_TOKEN=$(gh auth token --hostname "$GH_HOST" 2>>"$LOG")
     else
-        GH_TOKEN=$(gh auth token 2>/dev/null)
+        GH_TOKEN=$(gh auth token 2>>"$LOG")
     fi
     export GH_TOKEN
 fi
