@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import ipaddress
 import json
+import logging
 import os
 import re
 import ssl
@@ -26,6 +27,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 from scenarios import KNOWN_GAPS, SCENARIOS, Expectation
 
+logger = logging.getLogger(__name__)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CONTROL_DEADLINE = timedelta(minutes=3)
 QUIET_PERIOD_SECONDS = 30
@@ -302,6 +304,7 @@ def delivered_notifications(
     with serve_sink(tls) as sink:
         try:
             for name in selected:
+                logger.info("Arranging scenario %s", name)
                 expectations[name] = SCENARIOS[name](run)
             notifier = Notifier(tmp_path_factory.mktemp("notifier"), sink, tls[2])
             recipients = {run.me.name: sink.build_url("/me")}
@@ -313,6 +316,7 @@ def delivered_notifications(
             }
 
             def run_notifier(**extra_env: str) -> None:
+                logger.info("Running run.sh")
                 result = notifier.run(run.me.token, recipients, **extra_env)
                 assert result.returncode == 0, notifier.log
 
@@ -324,6 +328,7 @@ def delivered_notifications(
                     break
                 time.sleep(POLL_INTERVAL_SECONDS)
                 run_notifier()
+            logger.info("Waiting %ss for unexpected cards", QUIET_PERIOD_SECONDS)
             time.sleep(QUIET_PERIOD_SECONDS)
             run_notifier()
             yield DeliveredNotifications(
