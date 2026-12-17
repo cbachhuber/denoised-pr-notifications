@@ -20,7 +20,7 @@ jobs:
           enable-cache: true
       # run.sh resets PATH to what cron would have, which includes ~/.local/bin but not the action's tool cache.
       - run: mkdir -p ~/.local/bin && ln -s "$(command -v uv)" ~/.local/bin/uv
-      - run: uv run pytest -m e2e -rA --basetemp="$RUNNER_TEMP/e2e"
+      - run: uv run pytest -m e2e -v -rA -o log_cli=true -o log_cli_level=INFO --basetemp="$RUNNER_TEMP/e2e"
         env:
           E2E_ORG: ${{ vars.E2E_ORG }}
           E2E_REPO: ${{ vars.E2E_REPO }}
