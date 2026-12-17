@@ -101,7 +101,13 @@ class Actor:
                 f"{method} {path} -> {response.status_code}: {response.text[:300]}",
                 response=response,
             )
-        return response.json() if response.content else None
+        result = response.json() if response.content else None
+        # GraphQL reports failures, rate limits included, as 200 with an "errors" list.
+        if isinstance(result, dict) and result.get("errors"):
+            raise requests.HTTPError(
+                f"{method} {path} -> {result['errors']}", response=response
+            )
+        return result
 
     def fetch_activity_seen_by_notifier(self, node_id: str) -> ActivitySeenByNotifier:
         # GraphQL drops the "[bot]" suffix REST shows for apps, and pr-notify only ever sees GraphQL.
